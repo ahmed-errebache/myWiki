@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Ajouter un coaster</h1>
+    <div class="divider"></div>
+    {# Affichage du formulaire Coaster #}
+    {{ form_start(coasterForm) }}
+        {{ form_widget(coasterForm) }}
+        <button type="submit" class="btn btn-primary">Envoyer</button>
+    {{ form_end(coasterForm) }}
+{% endblock %}
