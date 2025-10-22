@@ -14,6 +14,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class CoasterController extends AbstractController
 {
+    #[Route(path: '/coaster')]
+    public function index(): Response
+    {
+        return $this->render('coaster/index.html.twig', [
+
+        ]);
+    }
+
     #[Route(path: '/coaster/add')]
     public function add(EntityManagerInterface $em, Request $request): Response
     {
