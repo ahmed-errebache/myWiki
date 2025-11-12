@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Coaster;
 use App\Form\CoasterType;
+use App\Repository\CoasterRepository;
 use Doctrine\DBAL\Driver\Mysqli\Connection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,10 +16,13 @@ use Symfony\Component\Routing\Attribute\Route;
 class CoasterController extends AbstractController
 {
     #[Route(path: '/coaster')]
-    public function index(): Response
+    public function index(CoasterRepository $coasterRepository): Response
     {
-        return $this->render('coaster/index.html.twig', [
+        // retourne toutes les entités "Coaster" de la DB
+        $entities = $coasterRepository->findAll();
 
+        return $this->render('coaster/index.html.twig', [
+            'entities' => $entities, // Envoi les entités dans la vue
         ]);
     }
 
@@ -39,6 +43,7 @@ class CoasterController extends AbstractController
             $em->flush();
 
             // Redirection
+            return $this->redirectToRoute('app_coaster_index');
         }
         
 
@@ -60,5 +65,43 @@ class CoasterController extends AbstractController
         $em->flush();
 
         return new Response('Coaster créé');*/
+    }
+
+    // {id} est un paramètre, <\d+> indique que c'est un entier de 1 ou plusieurs chiffres
+    #[Route(path: '/coaster/{id<\d+>}/edit')]
+    public function edit(Coaster $entity, Request $request, EntityManagerInterface $em): Response
+    {
+        dump($entity);
+        $form = $this->createForm(CoasterType::class, $entity);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            // Redirige vers l'index
+            return $this->redirectToRoute('app_coaster_index');
+        }
+
+        return $this->render('coaster/edit.html.twig', [
+            'coasterForm' => $form,
+        ]);
+    }
+
+    #[Route(path: 'coaster/{id<\d+>}/remove')]
+    public function remove(Coaster $entity, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid(
+            'delete'.$entity->getId(), // Génére un token depuis cette chaîne
+            $request->request->get('_token') // Récupére la données $_POST['_token']
+        )) {
+            $em->remove($entity);
+            $em->flush();
+
+            return $this->redirectToRoute('app_coaster_index');
+        }
+        
+        return $this->render('coaster/remove.html.twig', [
+            'coaster' => $entity,
+        ]);
     }
 }
