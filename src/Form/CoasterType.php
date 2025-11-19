@@ -3,6 +3,8 @@
 namespace App\Form;
 
 use App\Entity\Coaster;
+use App\Entity\Park;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -28,6 +30,10 @@ class CoasterType extends AbstractType
                     'Non' => false,
                 ],
                 'expanded' => true, // Affiche sous forme de boutons radio
+            ])
+            ->add('park', EntityType::class, [
+                'class' => Park::class,
+                'required' => false,
             ])
         ;
     }
