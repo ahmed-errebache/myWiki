@@ -1,34 +1,15 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-<<<<<<< HEAD
-<h1>Liste des coasters</h1>
-<div class="divider"></div>
-=======
 <h1>Liste des Coasters</h1>
 <a href="{{ path('app_coaster_add') }}" class="btn btn-success">Ajouter</a>
 
->>>>>>> td2
 <div class="overflow-x-auto">
   <table class="table">
     <!-- head -->
     <thead>
       <tr>
         <th>Nom</th>
-<<<<<<< HEAD
-        <th>Vit. Max.</th>
-        <th>Longeur</th>
-        <th>Haut. Max.</th>
-        <th>Opérationnel</th>
-      </tr>
-    </thead>
-    <tbody>
-      
-    </tbody>
-  </table>
-</div>
-{% endblock %}
-=======
         <th>Longueur</th>
         <th>Vit. Max.</th>
         <th>Haut. Max.</th>
@@ -45,11 +26,12 @@
             <td>{{ entity.maxSpeed }}</td>
             <td>{{ entity.maxHeight }}</td>
             <td>{{ entity.operating ? '🟢​':'🔴​' }}</td>
-            <td></td>
+            <td>
+              <a href="{{ path('app_coaster_edit', {id: entity.id}) }}" class="btn btn-sm btn-accent">Modif.</a>
+            </td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 {% endblock %}
->>>>>>> td2
