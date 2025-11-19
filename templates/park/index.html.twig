@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Park index{% endblock %}
+
+{% block body %}
+    <div class="flex justify-between">
+        <h1>Park index</h1>
+        <a href="{{ path('app_park_new') }}" class="btn btn-accent">Ajouter</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Pays</th>
+                <th>Année ouvert.</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for park in parks %}
+            <tr>
+                <td>{{ park.name }}</td>
+                <td>{{ park.country }}</td>
+                <td>{{ park.openingYear }}</td>
+                <td>
+                    <a href="{{ path('app_park_edit', {'id': park.id}) }}" class="btn btn-accent btn-sm"><i class="bi bi-pencil-square"></i></a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">Aucun parc trouvé</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

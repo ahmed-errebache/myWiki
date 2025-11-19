@@ -5,8 +5,6 @@ namespace App\Controller;
 use App\Entity\Coaster;
 use App\Form\CoasterType;
 use App\Repository\CoasterRepository;
-use Doctrine\DBAL\Driver\Mysqli\Connection;
-use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,12 +43,10 @@ class CoasterController extends AbstractController
             // Redirection
             return $this->redirectToRoute('app_coaster_index');
         }
-        
 
         return $this->render('coaster/add.html.twig', [
             'coasterForm' => $form,
         ]);
-
 
         /*$coaster->setName('Space Mountains');
         $coaster->setLength(600);
@@ -99,7 +95,7 @@ class CoasterController extends AbstractController
 
             return $this->redirectToRoute('app_coaster_index');
         }
-        
+
         return $this->render('coaster/remove.html.twig', [
             'coaster' => $entity,
         ]);
