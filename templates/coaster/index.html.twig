@@ -3,7 +3,7 @@
 {% block body %}
     <div class="flex justify-between">
         <h1>Liste des coasters</h1>
-        <a href="{{ path('app_coaster_add') }}" class="btn btn-primary"><i class="bi bi-clipboard-plus"></i> Ajouter</a>
+        <a href="{{ path('app_coaster_add') }}" class="btn btn-accent">Ajouter</a>
     </div>
 
     <div class="divider"></div>
@@ -17,6 +17,7 @@
                 <th>Longueur</th>
                 <th>Hauteur max.</th>
                 <th>En fonctionnement</th>
+                <th>Parc</th>
                 <th>Actions</th>
             </tr>
             </thead>
@@ -29,6 +30,7 @@
                     <td>{{ entity.length }}</td>
                     <td>{{ entity.maxHeight }}</td>
                     <td>{{ entity.operating ? '🟢​' : '🔴​' }}</td>
+                    <td>{{ entity.park }}</td>
                     <td>
                         <a href="{{ path('app_coaster_edit', { id: entity.id }) }}" class="btn btn-accent btn-sm">
                             <i class="bi bi-pencil-square"></i>
