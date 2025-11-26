@@ -13,15 +13,21 @@
                 <th>Name</th>
                 <th>Country</th>
                 <th>OpeningYear</th>
+                <th>Nb. coasters</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
         {% for park in parks %}
             <tr>
-                <td><strong>{{ park.name }}</strong></td>
-                <td>{{ park.country }}</td>
+                <td><strong>{{ park.name|upper }}</strong></td>
+                <td>
+                {# Installer 'composer require twig/intl-extra' #}
+                {{ park.country|country_name('FR') }}
+                </td>
                 <td>{{ park.openingYear }}</td>
+                <td>{{ park.coasters.count }}</td>
+                {# <td>{{ park.coasters|length }}</td> #}
                 <td>
                     <a href="{{ path('app_park_edit', {'id': park.id}) }}" class="btn btn-accent btn-sm">edit</a>
                 </td>

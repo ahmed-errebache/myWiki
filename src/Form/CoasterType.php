@@ -2,8 +2,11 @@
 
 namespace App\Form;
 
+use App\Entity\Category;
 use App\Entity\Coaster;
 use App\Entity\Park;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -31,9 +34,21 @@ class CoasterType extends AbstractType
                 ],
                 'expanded' => true, // Affiche sous forme de boutons radio
             ])
+            // EntityType::class = 'Symfony\Bridge\Doctrine\Form\Type\EntityType'
             ->add('park', EntityType::class, [
                 'class' => Park::class,
                 'required' => false,
+                'group_by' => 'country',
+            ])
+            ->add('categories', EntityType::class, [
+                'class' => Category::class,
+                'multiple' => true,
+                // 'choice_label' => 'name',
+                'expanded' => true, // Cases à cocher
+                'query_builder' => function (EntityRepository $er): QueryBuilder {
+                    return $er->createQueryBuilder('c')
+                        ->orderBy('c.name', 'ASC');
+                }
             ])
         ;
     }
