@@ -4,7 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Coaster;
 use App\Form\CoasterType;
+use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
+use App\Repository\ParkRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,13 +16,36 @@ use Symfony\Component\Routing\Attribute\Route;
 class CoasterController extends AbstractController
 {
     #[Route(path: '/coaster')]
-    public function index(CoasterRepository $coasterRepository): Response
+    public function index(
+        CoasterRepository $coasterRepository,
+        ParkRepository $parkRepository,
+        CategoryRepository $categoryRepository,
+        Request $request,
+    ): Response
     {
         // retourne toutes les entités "Coaster" de la DB
-        $entities = $coasterRepository->findAll();
+        // $entities = $coasterRepository->findAll();
+        $parks = $parkRepository->findAll();
+        $categories = $categoryRepository->findAll();
+
+        // $_GET['park'] => $request->query->get('park');
+        $parkId = (int) $request->query->get('park');
+        $categoryId = (int) $request->query->get('category');
+        $search = (string) $request->query->get('search', '');
+
+        //dump($parkId, $categoryId);
+
+        $count = 2;
+        $page = (int) $request->query->get('p', 1);
+        $entities = $coasterRepository->findFiltered($parkId, $categoryId, $search, $count, $page);
 
         return $this->render('coaster/index.html.twig', [
             'entities' => $entities, // Envoi les entités dans la vue
+            'parks' => $parks,
+            'categories' => $categories,
+            'parkId' => $parkId,
+            'categoryId' => $categoryId,
+            'search' => $search,
         ]);
     }
 
