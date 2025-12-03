@@ -35,9 +35,10 @@ class CoasterController extends AbstractController
 
         //dump($parkId, $categoryId);
 
-        $count = 2;
+        $count = 20;
         $page = (int) $request->query->get('p', 1);
         $entities = $coasterRepository->findFiltered($parkId, $categoryId, $search, $count, $page);
+        $pageCount = max(ceil($entities->count() / $count), 1);
 
         return $this->render('coaster/index.html.twig', [
             'entities' => $entities, // Envoi les entités dans la vue
@@ -46,6 +47,8 @@ class CoasterController extends AbstractController
             'parkId' => $parkId,
             'categoryId' => $categoryId,
             'search' => $search,
+            'pageCount' => $pageCount, // Nombre de pages
+            'page' => $page, // Page courante 
         ]);
     }
 

@@ -71,5 +71,9 @@
             </tbody>
         </table>
     </div>
+<div class="flex justify-between">
+    {% include "utils/_pagination.html.twig" with {'route' : 'app_coaster_index'} %}
+    <div>{{ entities.count }} coaster(s)</div>
+</div>
 
 {% endblock %}

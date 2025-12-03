@@ -26,6 +26,7 @@ class CoasterRepository extends ServiceEntityRepository
     ): Paginator
     {
         $qb = $this->createQueryBuilder('c')
+            ->addSelect('p, ca') // Doctrine va charger le parc et les catégories en même temps
             ->leftJoin('c.park', 'p')
             ->leftJoin('c.categories', 'ca')
         ;
