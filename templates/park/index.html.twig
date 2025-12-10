@@ -5,15 +5,16 @@
 {% block body %}
     <div class="flex justify-between">
         <h1>Park index</h1>
-        <a href="{{ path('app_park_new') }}" class="btn btn-accent btn-sm">Create new</a>
+        <a href="{{ path('app_park_new') }}" class="btn btn-accent">Ajouter</a>
     </div>
+
     <table class="table">
         <thead>
             <tr>
-                <th>Name</th>
-                <th>Country</th>
-                <th>OpeningYear</th>
-                <th>Nb. coasters</th>
+                <th>Nom</th>
+                <th>Pays</th>
+                <th>Année ouvert.</th>
+                <th>Nb. Coasters</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -34,7 +35,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="5">no records found</td>
+                <td colspan="5">Aucun parc trouvé</td>
             </tr>
         {% endfor %}
         </tbody>

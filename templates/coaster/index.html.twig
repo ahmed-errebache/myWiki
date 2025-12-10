@@ -1,39 +1,79 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-<h1>Liste des Coasters</h1>
-<a href="{{ path('app_coaster_add') }}" class="btn btn-success">Ajouter</a>
+    <div class="flex justify-between">
+        <h1>Liste des coasters</h1>
+        <a href="{{ path('app_coaster_add') }}" class="btn btn-accent">Ajouter</a>
+    </div>
 
-<div class="overflow-x-auto">
-  <table class="table">
-    <!-- head -->
-    <thead>
-      <tr>
-        <th>Nom</th>
-        <th>Longueur</th>
-        <th>Vit. Max.</th>
-        <th>Haut. Max.</th>
-        <th>En fonction</th>
-        <th>Parc</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for entity in entities %}
-      {# tr>td*6 #}
-        <tr>
-            <td><strong>{{ entity.name }}</strong></td>
-            <td>{{ entity.length }}</td>
-            <td>{{ entity.maxSpeed }}</td>
-            <td>{{ entity.maxHeight }}</td>
-            <td>{{ entity.operating ? '🟢​':'🔴​' }}</td>
-            <td>{{ entity.park }}</td>
-            <td>
-              <a href="{{ path('app_coaster_edit', {id: entity.id}) }}" class="btn btn-sm btn-accent">Modif.</a>
-            </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <div class="divider"></div>
+
+    <form action="" method="get" class="flex py-2">
+        <select name="park" class="select">
+            <option value="">Tous les parcs</option>
+            {% for park in parks %}
+            <option value="{{ park.id }}" {{ parkId == park.id ? 'selected':'' }}>{{ park.name }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="category" class="select ms-2">
+            <option value="">Toutes les catégories</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {{ categoryId == category.id ? 'selected':'' }}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="search" name="search" class="input ms-2" placeholder="Rechercher" value="{{ search }}">
+
+        <button type="submit" class="btn btn-default ms-2"><i class="bi bi-funnel"></i> Filtrer</button>
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="table">
+            <!-- head -->
+            <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Catégories</th>
+                <th>Vitesse max.</th>
+                <th>Longueur</th>
+                <th>Hauteur max.</th>
+                <th>En fonctionnement</th>
+                <th>Parc</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+                {% for entity in entities %}
+                {# tr>(td>strong)+td*5 #}
+                <tr>
+                    <td><strong>{{ entity.name }}</strong></td>
+                    <td>
+                        {% for category in entity.categories %}
+                        <span class="badge text-white" style="background-color: {{ category.color }}">{{ category.name }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ entity.maxSpeed }}</td>
+                    <td>{{ entity.length }}</td>
+                    <td>{{ entity.maxHeight }}</td>
+                    <td>{{ entity.operating ? '🟢​' : '🔴​' }}</td>
+                    <td>{{ entity.park }}</td>
+                    <td>
+                        <a href="{{ path('app_coaster_edit', { id: entity.id }) }}" class="btn btn-accent btn-sm">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{{ path('app_coaster_remove', { id: entity.id }) }}" class="btn btn-error btn-sm">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+<div class="flex justify-between">
+    {% include "utils/_pagination.html.twig" with {'route' : 'app_coaster_index'} %}
+    <div>{{ entities.count }} coaster(s)</div>
 </div>
+
 {% endblock %}

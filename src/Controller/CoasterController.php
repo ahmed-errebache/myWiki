@@ -4,7 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Coaster;
 use App\Form\CoasterType;
+use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
+use App\Repository\ParkRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,13 +16,39 @@ use Symfony\Component\Routing\Attribute\Route;
 class CoasterController extends AbstractController
 {
     #[Route(path: '/coaster')]
-    public function index(CoasterRepository $coasterRepository): Response
+    public function index(
+        CoasterRepository $coasterRepository,
+        ParkRepository $parkRepository,
+        CategoryRepository $categoryRepository,
+        Request $request,
+    ): Response
     {
-        // Récupére toutes les entités Coaster
-        $entities = $coasterRepository->findAll();
+        // retourne toutes les entités "Coaster" de la DB
+        // $entities = $coasterRepository->findAll();
+        $parks = $parkRepository->findAll();
+        $categories = $categoryRepository->findAll();
+
+        // $_GET['park'] => $request->query->get('park');
+        $parkId = (int) $request->query->get('park');
+        $categoryId = (int) $request->query->get('category');
+        $search = (string) $request->query->get('search', '');
+
+        //dump($parkId, $categoryId);
+
+        $count = 20;
+        $page = (int) $request->query->get('p', 1);
+        $entities = $coasterRepository->findFiltered($parkId, $categoryId, $search, $count, $page);
+        $pageCount = max(ceil($entities->count() / $count), 1);
 
         return $this->render('coaster/index.html.twig', [
-            'entities' => $entities, // Envoi des entités dans la vue
+            'entities' => $entities, // Envoi les entités dans la vue
+            'parks' => $parks,
+            'categories' => $categories,
+            'parkId' => $parkId,
+            'categoryId' => $categoryId,
+            'search' => $search,
+            'pageCount' => $pageCount, // Nombre de pages
+            'page' => $page, // Page courante 
         ]);
     }
 
@@ -29,40 +57,75 @@ class CoasterController extends AbstractController
     {
         $coaster = new Coaster();
 
+        // Création d'un formulaire CoasterType avec l'entité comme donnée
         $form = $this->createForm(CoasterType::class, $coaster);
-        // Injecter les données $_POST
+
+        // Envoi des données $_POST
         $form->handleRequest($request);
 
+        // On s'assure que le formulaire est envoyé et valide
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($coaster);
             $em->flush();
 
-            // redirection
+            // Redirection
             return $this->redirectToRoute('app_coaster_index');
         }
 
-        return $this->render('/coaster/add.html.twig', [
-            'coasterForm' => $form, // Envoi du formulaire dans la vue
+        return $this->render('coaster/add.html.twig', [
+            'coasterForm' => $form,
         ]);
+
+        /*$coaster->setName('Space Mountains');
+        $coaster->setLength(600);
+        $coaster->setMaxHeight(50);
+        $coaster->setMaxSpeed(70);
+        $coaster->setOperating(true);
+
+        // Demande à doctrine d'observer l'entité
+        $em->persist($coaster);
+
+        // Met à jour la DB
+        $em->flush();
+
+        return new Response('Coaster créé');*/
     }
 
-    // {id<\d+>} est un paramètre de type entier de 1 ou plusieurs chiffres
-    // Symfony utilise le param converter pour trouver l'entité Coaster depuis l'id 
+    // {id} est un paramètre, <\d+> indique que c'est un entier de 1 ou plusieurs chiffres
     #[Route(path: '/coaster/{id<\d+>}/edit')]
-    public function edit(Coaster $entity, EntityManagerInterface $em, Request $request): Response
+    public function edit(Coaster $entity, Request $request, EntityManagerInterface $em): Response
     {
-        // dump($entity);
+        dump($entity);
         $form = $this->createForm(CoasterType::class, $entity);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
+            // Redirige vers l'index
             return $this->redirectToRoute('app_coaster_index');
         }
 
-        return $this->render('/coaster/edit.html.twig', [
+        return $this->render('coaster/edit.html.twig', [
             'coasterForm' => $form,
+        ]);
+    }
+
+    #[Route(path: 'coaster/{id<\d+>}/remove')]
+    public function remove(Coaster $entity, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid(
+            'delete'.$entity->getId(), // Génére un token depuis cette chaîne
+            $request->request->get('_token') // Récupére la données $_POST['_token']
+        )) {
+            $em->remove($entity);
+            $em->flush();
+
+            return $this->redirectToRoute('app_coaster_index');
+        }
+
+        return $this->render('coaster/remove.html.twig', [
+            'coaster' => $entity,
         ]);
     }
 }
