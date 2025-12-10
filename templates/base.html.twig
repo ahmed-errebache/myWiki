@@ -14,14 +14,24 @@
     </head>
     <body>
         <main class="flex flex-nowrap h-[100vh]">
-            <div class="flex flex-col shrink-0 shadow w-[240px] bg-base-200">
+            <div class="flex flex-col shrink-0 shadow w-[240px] bg-base-200 pb-6">
                 <div class="py-2 bg-primary text-center">Wiki Coaster</div>
 
                 <ul class="menu bg-base-200 rounded-box w-56">
                     <li><a href="{{ path('app_coaster_index') }}"><i class="bi bi-minecart"></i> Coasters</a></li>
                     <li><a href="{{ path('app_park_index') }}"><i class="bi bi-geo"></i> Parcs</a></li>
                     <li><a href="{{ path('app_category_index') }}"><i class="bi bi-tags"></i> Catégories</a></li>
+                    <li><a href="{{ path('app_user_index') }}"><i class="bi bi-people"></i> Utilisateurs</a></li>
                 </ul>
+
+                <div class="flex flex-col p-2 mt-auto">
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_logout') }}" class="btn btn-neutral mt-2">Se déconnecter</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-neutral mt-2">Se connecter</a>
+                        <a href="{{ path('app_register') }}" class="btn btn-primary mt-2">Créer un compte</a>
+                    {% endif %}
+                </div>
             </div>
             <div class="p-4 flex-grow-1">
                 <div class="bg-base-200 p-2 rounded-xs border-base-300">
