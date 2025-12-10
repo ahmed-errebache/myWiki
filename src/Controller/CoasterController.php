@@ -7,11 +7,13 @@ use App\Form\CoasterType;
 use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
 use App\Repository\ParkRepository;
+use App\Security\Voter\CoasterVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
@@ -53,9 +55,11 @@ class CoasterController extends AbstractController
     }
 
     #[Route(path: '/coaster/add')]
+    #[IsGranted('ROLE_USER')]
     public function add(EntityManagerInterface $em, Request $request): Response
     {
         $coaster = new Coaster();
+        $coaster->setAuthor($this->getUser());
 
         // Création d'un formulaire CoasterType avec l'entité comme donnée
         $form = $this->createForm(CoasterType::class, $coaster);
@@ -93,9 +97,11 @@ class CoasterController extends AbstractController
 
     // {id} est un paramètre, <\d+> indique que c'est un entier de 1 ou plusieurs chiffres
     #[Route(path: '/coaster/{id<\d+>}/edit')]
+    #[IsGranted('ROLE_USER')]
     public function edit(Coaster $entity, Request $request, EntityManagerInterface $em): Response
     {
-        dump($entity);
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $entity);
+        // dump($entity);
         $form = $this->createForm(CoasterType::class, $entity);
         $form->handleRequest($request);
 
@@ -112,8 +118,10 @@ class CoasterController extends AbstractController
     }
 
     #[Route(path: 'coaster/{id<\d+>}/remove')]
+    #[IsGranted('ROLE_USER')]
     public function remove(Coaster $entity, Request $request, EntityManagerInterface $em): Response
     {
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $entity);
         if ($this->isCsrfTokenValid(
             'delete'.$entity->getId(), // Génére un token depuis cette chaîne
             $request->request->get('_token') // Récupére la données $_POST['_token']

@@ -1,7 +1,0 @@
-symfony console debug:router
-symfony console router:match /coaster
-symfony console make:migration
-symfony console d:m:m
-symfony console make:security:form-login
-npm run watch
-symfony console make:crud
