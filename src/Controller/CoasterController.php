@@ -136,4 +136,14 @@ class CoasterController extends AbstractController
             'coaster' => $entity,
         ]);
     }
+
+    #[Route('/coaster/{id<\d+>}', methods: ['GET'])]
+    public function show(Coaster $entity): Response
+    {
+        $this->denyAccessUnlessGranted(CoasterVoter::VIEW, $entity);
+
+        return $this->render('/coaster/show.html.twig', [
+            'entity' => $entity,
+        ]);
+    }
 }

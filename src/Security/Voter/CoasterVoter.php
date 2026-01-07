@@ -48,11 +48,18 @@ final class CoasterVoter extends Voter
         // ... (check conditions and return true to grant permission) ...
         switch ($attribute) {
             case self::EDIT:
-                return $user === $subject->getAuthor();
+                return $user !== null && $user === $subject->getAuthor();
             case self::VIEW:
-                // logic to determine if the user can VIEW
-                // return true or false
-                break;
+                return $subject->isPublished() 
+                    || ($user !== null && $user === $subject->getAuthor());
+
+                /*
+                if ($subject->isPublished()) {
+                    return true;
+                }
+
+                return $user !== null && $user === $subject->getAuthor();
+                */
         }
 
         return false;
