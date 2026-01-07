@@ -10,9 +10,11 @@ use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Validator\Constraints\Image;
 
 class CoasterType extends AbstractType
 {
@@ -55,6 +57,13 @@ class CoasterType extends AbstractType
                     return $er->createQueryBuilder('c')
                         ->orderBy('c.name', 'ASC');
                 }
+            ])
+            ->add('image', FileType::class, options :[
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new Image(maxSize:'6M')
+                ]
             ])
         ;
 

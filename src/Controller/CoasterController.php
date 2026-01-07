@@ -8,6 +8,7 @@ use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
 use App\Repository\ParkRepository;
 use App\Security\Voter\CoasterVoter;
+use App\Service\FileUploader\FileUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,6 +18,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
+    public function __construct(
+        private FileUploader $fileUploader,
+    ) {}
+
     #[Route(path: '/coaster')]
     public function index(
         CoasterRepository $coasterRepository,
@@ -69,6 +74,12 @@ class CoasterController extends AbstractController
 
         // On s'assure que le formulaire est envoyé et valide
         if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('image')->getData();
+            if ($imageFile) {
+                $imagePath = $this->fileUploader->upload($imageFile);
+                $coaster->setImageFileName($imagePath); // Enregistrement en DB
+            }
+
             $em->persist($coaster);
             $em->flush();
 
@@ -106,6 +117,17 @@ class CoasterController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            $imageFile = $form->get('image')->getData();
+            if ($imageFile) {
+                if ($entity->getImageFileName()) {
+                    $this->fileUploader->remove($entity->getImageFileName());
+                }
+
+                $imagePath = $this->fileUploader->upload($imageFile);
+                $entity->setImageFileName($imagePath); // Enregistrement en DB
+            }
+
             $em->flush();
 
             // Redirige vers l'index
@@ -126,6 +148,10 @@ class CoasterController extends AbstractController
             'delete'.$entity->getId(), // Génére un token depuis cette chaîne
             $request->request->get('_token') // Récupére la données $_POST['_token']
         )) {
+            if ($entity->getImageFileName()) {
+                $this->fileUploader->remove($entity->getImageFileName());
+            }
+
             $em->remove($entity);
             $em->flush();
 
