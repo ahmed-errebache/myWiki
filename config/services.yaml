@@ -18,3 +18,7 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Configuration du service d'upload de fichier
+    App\Service\FileUploader\FileUploaderInterface:
+        class: App\Service\FileUploader\FileUploader

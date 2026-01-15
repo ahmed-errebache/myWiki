@@ -8,7 +8,7 @@ use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
 use App\Repository\ParkRepository;
 use App\Security\Voter\CoasterVoter;
-use App\Service\FileUploader\FileUploader;
+use App\Service\FileUploader\FileUploaderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class CoasterController extends AbstractController
 {
     public function __construct(
-        private FileUploader $fileUploader,
+        private FileUploaderInterface $fileUploader,
     ) {}
 
     #[Route(path: '/coaster')]

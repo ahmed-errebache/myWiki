@@ -5,7 +5,7 @@ namespace App\Service\FileUploader;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-final readonly class FileUploader
+final class FileUploader implements FileUploaderInterface
 {
     public function __construct(
         #[Autowire('%kernel.project_dir%/public/uploads')]
