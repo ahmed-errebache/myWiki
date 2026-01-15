@@ -21,15 +21,24 @@
                     <li><a href="{{ path('app_coaster_index') }}"><i class="bi bi-minecart"></i> Coasters</a></li>
                     <li><a href="{{ path('app_park_index') }}"><i class="bi bi-geo"></i> Parcs</a></li>
                     <li><a href="{{ path('app_category_index') }}"><i class="bi bi-tags"></i> Catégories</a></li>
+                    {% if is_granted('ROLE_ADMIN') %}
                     <li><a href="{{ path('app_user_index') }}"><i class="bi bi-people"></i> Utilisateurs</a></li>
+                    {% endif %}
                 </ul>
 
                 <div class="flex flex-col p-2 mt-auto">
                     {% if is_granted('ROLE_USER') %}
+<<<<<<< HEAD
                         <a href="{{ path('app_logout') }}" class="btn btn-neutral mt-2">Se déconnecter</a>
                     {% else %}
                         <a href="{{ path('app_login') }}" class="btn btn-neutral mt-2">Se connecter</a>
                         <a href="{{ path('app_register') }}" class="btn btn-primary mt-2">Créer un compte</a>
+=======
+                        <a href="{{ path('app_logout') }}" class="btn btn-neutral mb-2">Se déconnecter</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-neutral mb-2">S'identifer</a>
+                        <a href="{{ path('app_register') }}" class="btn btn-primary">Créer un compte</a>
+>>>>>>> td1
                     {% endif %}
                 </div>
             </div>

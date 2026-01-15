@@ -13,18 +13,17 @@ final class CoasterVoter extends Voter
     public const EDIT = 'POST_EDIT';
     public const VIEW = 'POST_VIEW';
 
-    public function __construct(
-        private readonly AccessDecisionManagerInterface $accessDecisionManager,
-    ) {}
+    public function __construct(private readonly AccessDecisionManagerInterface $accessDecisionManager)
+    {
+        
+    }
 
     /*
-        // < PHP 8.1
-        private AccessDecisionManagerInterface $accessDecisionManager; 
+    private AccessDecisionManagerInterface $accessDecisionManager;
 
-        public function __construct(AccessDecisionManagerInterface $accessDecisionManager) 
-        {
-            $this->accessDecisionManager = $accessDecisionManager;
-        }
+    public function __construct(AccessDecisionManagerInterface $accessDecisionManager) {
+        $this->accessDecisionManager = $accessDecisionManager;
+    }
     */
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -40,26 +39,27 @@ final class CoasterVoter extends Voter
      */
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
+        $user = $token->getUser();
+        
         if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
             return true;
         }
 
-        $user = $token->getUser();
-        // if the user is anonymous, do not grant access
         // ... (check conditions and return true to grant permission) ...
         switch ($attribute) {
             case self::EDIT:
-                if (!$user instanceof UserInterface) {
-                    return false;
-                }
-                
-                // Seulement si l'utilisateur est l'auteur de la fiche Coaster
-                return $user === $subject->getAuthor();
-
+                return $user !== null && $user === $subject->getAuthor();
             case self::VIEW:
-                // logic to determine if the user can VIEW
-                // return true or false
-                break;
+                return $subject->isPublished() 
+                    || ($user !== null && $user === $subject->getAuthor());
+
+                /*
+                if ($subject->isPublished()) {
+                    return true;
+                }
+
+                return $user !== null && $user === $subject->getAuthor();
+                */
         }
 
         return false;

@@ -18,8 +18,8 @@ class UserType extends AbstractType
                 'multiple' => true,
                 'expanded' => true,
                 'choices' => [
-                    'Administrateur' => 'ROLE_ADMIN',
-                ]
+                    'Admin' => 'ROLE_ADMIN',
+                ],
             ])
             ->add('email')
         ;
