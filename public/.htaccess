@@ -1,0 +1,36 @@
+# Utiliser la version de PHP configurée par défaut
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Déterminer le chemin de base
+    RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
+    RewriteRule .* - [E=BASE:%1]
+
+    # Sets the HTTP_AUTHORIZATION header removed by Apache
+    RewriteCond %{HTTP:Authorization} .+
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
+
+    # Redirection vers le contrôleur frontal (index.php)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ %{ENV:BASE}/index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_alias.c>
+        RedirectMatch 307 ^/$ /index.php/
+    </IfModule>
+</IfModule>
+
+# Désactiver MultiViews pour éviter les conflits
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+
+# Protection des fichiers sensibles
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "composer\.(json|lock)$">
+    Require all denied
+</FilesMatch>

@@ -41,25 +41,29 @@ final class CoasterVoter extends Voter
     {
         $user = $token->getUser();
         
-        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+        // SUPER_ADMIN peut tout faire
+        if ($this->accessDecisionManager->decide($token, ['ROLE_SUPER_ADMIN'])) {
             return true;
         }
 
-        // ... (check conditions and return true to grant permission) ...
+        // ADMIN peut seulement modifier/voir ses propres coasters
+        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+            switch ($attribute) {
+                case self::EDIT:
+                    return $user !== null && $user === $subject->getAuthor();
+                case self::VIEW:
+                    return $subject->isPublished() 
+                        || ($user !== null && $user === $subject->getAuthor());
+            }
+        }
+
+        // USER peut seulement modifier/voir ses propres coasters
         switch ($attribute) {
             case self::EDIT:
                 return $user !== null && $user === $subject->getAuthor();
             case self::VIEW:
                 return $subject->isPublished() 
                     || ($user !== null && $user === $subject->getAuthor());
-
-                /*
-                if ($subject->isPublished()) {
-                    return true;
-                }
-
-                return $user !== null && $user === $subject->getAuthor();
-                */
         }
 
         return false;

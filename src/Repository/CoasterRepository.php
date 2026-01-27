@@ -58,9 +58,22 @@ class CoasterRepository extends ServiceEntityRepository
         $qb->setMaxResults($count) // LIMIT
             ->setFirstResult($begin); // OFFSET
 
-        if (!$this->security->isGranted('ROLE_ADMIN')) {
+        $user = $this->security->getUser();
+
+        // SUPER_ADMIN voit tout
+        if ($this->security->isGranted('ROLE_SUPER_ADMIN')) {
+            // Pas de filtre
+        }
+        // ADMIN voit seulement ses propres créations
+        elseif ($this->security->isGranted('ROLE_ADMIN')) {
+            $qb->andWhere('c.author = :author')
+                ->setParameter('author', $user)
+            ;
+        }
+        // USER voit les coasters publiés + ses propres créations
+        else {
             $qb->andWhere('c.published = true OR (c.author = :author AND c.author IS NOT NULL)')
-                ->setParameter('author', $this->security->getUser())
+                ->setParameter('author', $user)
             ;
         }
 

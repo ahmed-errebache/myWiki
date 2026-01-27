@@ -15,15 +15,27 @@ class UserFixtures extends Fixture
     {
         return [
             [
+                'username' => 'ahmed',
+                'password' => 'admin123',
+                'email' => 'ahmed@wikicoaster.com',
+                'roles' => ['ROLE_SUPER_ADMIN'],
+            ],
+            [
                 'username' => 'admin',
                 'password' => 'admin',
-                'email' => 'admin@example.com',
+                'email' => 'admin@demo.com',
                 'roles' => ['ROLE_ADMIN'],
             ],
             [
                 'username' => 'user',
                 'password' => 'user',
-                'email' => 'user@example.com',
+                'email' => 'user@demo.com',
+                'roles' => [],
+            ],
+            [
+                'username' => 'demo',
+                'password' => 'demo',
+                'email' => 'demo@wikicoaster.com',
                 'roles' => [],
             ],
         ];
